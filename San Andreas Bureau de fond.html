@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>San Andreas Gouvernement</title>
+
+<!-- Police Romaine -->
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:#0b1f3a;
+  color:white;
+  overflow-x:hidden;
+}
+
+/* Animation écran de chargement */
+#loader{
+  position:fixed;
+  width:100%;
+  height:100%;
+  background:#0b1f3a;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  z-index:9999;
+  animation:fadeOut 1.5s ease forwards;
+  animation-delay:2s;
+}
+
+#loader h1{
+  font-family:'Cinzel', serif;
+  font-size:50px;
+  letter-spacing:3px;
+  animation:zoomIn 2s ease;
+}
+
+@keyframes zoomIn{
+  0%{transform:scale(0.5);opacity:0;}
+  100%{transform:scale(1);opacity:1;}
+}
+
+@keyframes fadeOut{
+  to{opacity:0;visibility:hidden;}
+}
+
+header{
+  text-align:center;
+  background:#112e51;
+  padding-bottom:20px;
+}
+
+.banner{
+  width:100%;
+  height:220px;
+  object-fit:cover;
+  opacity:0.35;
+}
+
+.logo{
+  width:120px;
+  margin-top:-60px;
+  border-radius:100px;
+  border:3px solid white;
+  background:#112e51;
+}
+
+h1{
+  font-family:'Cinzel', serif;
+  font-size:60px;
+  margin:10px 0 0 0;
+  letter-spacing:2px;
+}
+
+.italic{font-style:italic;margin-top:10px;}
+.roles{margin-top:20px;line-height:1.8;}
+.buttons{margin:20px 0;}
+
+button{
+  padding:12px 25px;
+  margin:8px;
+  border:none;
+  background:#b22234;
+  color:white;
+  cursor:pointer;
+  font-size:15px;
+  border-radius:5px;
+}
+button:hover{background:#8b1a28;}
+
+.section{display:none;padding:40px;}
+.visible{display:block;}
+
+table{width:100%;border-collapse:collapse;margin-top:20px;}
+th,td{border:1px solid white;padding:10px;text-align:center;}
+input{width:90%;padding:5px;}
+
+.deleteBtn{background:#444;}
+.deleteBtn:hover{background:#222;}
+.saveBtn{background:#006400;}
+.saveBtn:hover{background:#004d00;}
+.loadBtn{background:#1e90ff;}
+.loadBtn:hover{background:#0f5fbf;}
+
+.icon{width:30px;vertical-align:middle;margin-right:10px;}
+</style>
+</head>
+
+<body>
+
+<!-- Écran animation -->
+<div id="loader">
+  <h1>San Andreas Gouvernement</h1>
+</div>
+
+<header>
+
+<!-- Images en ligne (fonctionnent sans dossier local) -->
+<img src="https://images.unsplash.com/photo-1585241936939-be4099591252" class="banner">
+<br>
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Seal_of_the_President_of_the_United_States.svg/800px-Seal_of_the_President_of_the_United_States.svg.png" class="logo">
+
+<h1>San Andreas Gouvernement</h1>
+<div class="italic">Compte du gouvernement $</div>
+
+<div class="roles">
+Gouverneur - Mr.Hank's<br>
+Gouverneur Adjoint - Mr.Durand<br>
+Chef de cabinet - Mr.Harper
+</div>
+
+<div class="buttons">
+<button onclick="showSection('depenses')">Dépenses</button>
+<button onclick="showSection('soldes')">Soldes</button>
+<button onclick="showSection('contrats')">Contrats</button>
+<button class="saveBtn" onclick="saveAll()">💾 Sauvegarder</button>
+<button class="loadBtn" onclick="loadAll()">📂 Charger</button>
+</div>
+</header>
+
+<div id="depenses" class="section">
+<h2><img src="https://cdn-icons-png.flaticon.com/512/2331/2331945.png" class="icon">Dépenses</h2>
+<table id="depensesTable">
+<tr><th>Date</th><th>Cause</th><th>Prix ($)</th><th>Destinataire</th><th>Action</th></tr>
+</table>
+<button onclick="addDepense()">Ajouter une dépense</button>
+</div>
+
+<div id="soldes" class="section">
+<h2><img src="https://cdn-icons-png.flaticon.com/512/3135/3135706.png" class="icon">Solde Gouvernement</h2>
+Argent de départ : <input type="text" id="argentDepart"> $
+<h3>Argent restant : <span id="argentRestant">0</span> $</h3>
+</div>
+
+<div id="contrats" class="section">
+<h2><img src="https://cdn-icons-png.flaticon.com/512/2921/2921222.png" class="icon">Contrats</h2>
+<table id="contratsTable">
+<tr><th>Entreprise</th><th>Prix / semaine ($)</th><th>Durée contrat</th><th>Action</th></tr>
+</table>
+<button onclick="addContrat()">Ajouter un contrat</button>
+</div>
+
+<script>
+function showSection(id){document.querySelectorAll('.section').forEach(sec=>sec.classList.remove('visible'));document.getElementById(id).classList.add('visible');}
+function parseMoney(v){if(!v) return 0;v=v.toString().replace(/\s/g,'').replace(',', '.');return Number(v)||0;}
+function updateSolde(){let start=parseMoney(document.getElementById('argentDepart').value);let total=0;document.querySelectorAll('#depensesTable tr').forEach((row,i)=>{if(i===0)return;let val=row.cells[2].querySelector('input').value;total+=parseMoney(val);});document.getElementById('argentRestant').innerText=(start-total).toLocaleString('en-US');}
+function createDeleteBtn(row,after){let del=document.createElement('button');del.textContent='Supprimer';del.className='deleteBtn';del.onclick=()=>{row.remove();if(after)after();};return del;}
+function addDepense(values=[]){let table=document.getElementById('depensesTable');let row=table.insertRow();for(let i=0;i<4;i++){let cell=row.insertCell();let input=document.createElement('input');input.value=values[i]||'';if(i===2) input.addEventListener('input',updateSolde);cell.appendChild(input);}let action=row.insertCell();action.appendChild(createDeleteBtn(row,updateSolde));updateSolde();}
+function addContrat(values=[]){let table=document.getElementById('contratsTable');let row=table.insertRow();for(let i=0;i<3;i++){let cell=row.insertCell();let input=document.createElement('input');input.value=values[i]||'';cell.appendChild(input);}let action=row.insertCell();action.appendChild(createDeleteBtn(row));}
+function collectDepenses(){let data=[];document.querySelectorAll('#depensesTable tr').forEach((row,i)=>{if(i===0)return;let r=[];for(let c=0;c<4;c++){r.push(row.cells[c].querySelector('input').value);}data.push(r);});return data;}
+function collectContrats(){let data=[];document.querySelectorAll('#contratsTable tr').forEach((row,i)=>{if(i===0)return;let r=[];for(let c=0;c<3;c++){r.push(row.cells[c].querySelector('input').value);}data.push(r);});return data;}
+function saveAll(){let data={argentDepart:document.getElementById('argentDepart').value,depenses:collectDepenses(),contrats:collectContrats()};localStorage.setItem('gouvernementData',JSON.stringify(data));alert('Sauvegarde réussie ✅');}
+function clearTables(){let d=document.getElementById('depensesTable');while(d.rows.length>1)d.deleteRow(1);let c=document.getElementById('contratsTable');while(c.rows.length>1)c.deleteRow(1);} 
+function loadAll(){let saved=localStorage.getItem('gouvernementData');if(!saved){alert('Aucune sauvegarde');return;}let data=JSON.parse(saved);clearTables();document.getElementById('argentDepart').value=data.argentDepart||'';(data.depenses||[]).forEach(v=>addDepense(v));(data.contrats||[]).forEach(v=>addContrat(v));updateSolde();alert('Chargement réussi 📂');}
+document.getElementById('argentDepart').addEventListener('input',updateSolde);
+</script>
+
+</body>
+</html>
